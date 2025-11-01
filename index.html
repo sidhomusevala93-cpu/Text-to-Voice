@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AHMAD TEXT TO SPEECH</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #6a11cb;
+      --secondary-color: #2575fc;
+      --text-color: #333;
+      --placeholder-color: #888;
+      --shadow-color: rgba(0, 0, 0, 0.1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: var(--text-color);
+      background-color: #1a1a2e;
+      overflow-x: hidden;
+    }
+    
+    .background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+        background-size: 400% 400%;
+        animation: gradientBG 20s ease infinite;
+    }
+
+    .bubbles {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        overflow: hidden;
+        top: 0;
+        left: 0;
+    }
+
+    .bubble {
+        position: absolute;
+        bottom: -100px;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: rise 10s infinite ease-in;
+    }
+    .bubble:nth-child(1) { left: 10%; animation-duration: 12s; }
+    .bubble:nth-child(2) { left: 20%; animation-duration: 7s; animation-delay: 2s; width: 20px; height: 20px; }
+    .bubble:nth-child(3) { left: 25%; animation-duration: 9s; animation-delay: 4s; }
+    .bubble:nth-child(4) { left: 40%; animation-duration: 6s; background-color: rgba(173, 216, 230, 0.2); }
+    .bubble:nth-child(5) { left: 55%; animation-duration: 11s; animation-delay: 1s; }
+    .bubble:nth-child(6) { left: 70%; animation-duration: 8s; animation-delay: 3s; width: 30px; height: 30px; }
+    .bubble:nth-child(7) { left: 85%; animation-duration: 13s; background-color: rgba(173, 216, 230, 0.2); }
+
+    @keyframes rise {
+        0% { bottom: -100px; transform: translateX(0); }
+        50% { transform: translateX(100px); }
+        100% { bottom: 1080px; transform: translateX(-100px); }
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 40px 20px;
+        box-sizing: border-box;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: fadeInDown 1s ease-out;
+    }
+
+    .header h1 {
+        font-size: 3.5em;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(255,255,255,0.3), 0 0 20px rgba(37,117,252,0.5);
+    }
+    
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      max-width: 650px;
+      width: 100%;
+      text-align: center;
+      animation: fadeInUp 1s ease-out 0.5s;
+      animation-fill-mode: backwards;
+    }
+
+    textarea {
+      width: calc(100% - 30px);
+      height: 180px;
+      font-size: 1.1em;
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.3);
+      outline: none;
+      resize: vertical;
+      margin-bottom: 20px;
+      background: rgba(255,255,255,0.9);
+      color: var(--text-color);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
+
+    textarea:focus {
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 10px rgba(37,117,252,0.5);
+    }
+
+    .controls-header {
+        text-align: left;
+        color: #ddd;
+        font-weight: 600;
+        margin-bottom: 10px;
+        padding-left: 5px;
+    }
+
+    select {
+        width: 100%;
+        padding: 12px;
+        font-size: 1em;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.9);
+        cursor: pointer;
+        outline: none;
+        transition: all 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    select:focus {
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 10px rgba(37,117,252,0.5);
+    }
+
+    .button-group {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        justify-content: center;
+    }
+    
+    @media (min-width: 600px) {
+        .button-group {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+
+    button {
+      padding: 15px 20px;
+      font-size: 1.1em;
+      cursor: pointer;
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      width: 100%;
+    }
+
+    button:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    #btn-system-voice { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+    #btn-api-voice { background: linear-gradient(135deg, #da22ff, #9733ee); }
+    #btn-download { background: linear-gradient(135deg, #11998e, #38ef7d); }
+
+    audio {
+      margin-top: 30px;
+      width: 100%;
+      outline: none;
+    }
+
+    .footer {
+      width: 100%;
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 40px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 400;
+      animation: fadeInUp 1s ease-out 1s;
+      animation-fill-mode: backwards;
+    }
+
+    #scrollTopBtn {
+        display: none;
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 99;
+        border: none;
+        outline: none;
+        background-color: rgba(37, 117, 252, 0.8);
+        color: white;
+        cursor: pointer;
+        padding: 15px;
+        border-radius: 50%;
+        font-size: 18px;
+        width: 50px;
+        height: 50px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    }
+
+    #scrollTopBtn:hover {
+        background-color: #6a11cb;
+        transform: translateY(-3px);
+    }
+    
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 { font-size: 2.5em; }
+      .container { padding: 25px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background">
+    <div class="bubbles">
+      <span class="bubble"></span><span class="bubble"></span><span class="bubble"></span>
+      <span class="bubble"></span><span class="bubble"></span><span class="bubble"></span>
+      <span class="bubble"></span>
+    </div>
+  </div>
+
+  <button onclick="scrollToTop()" id="scrollTopBtn" title="Go to top">▲</button>
+  
+  <div class="main-content">
+    <div class="header">
+        <h1>AHMAD TEXT TO SPEECH</h1>
+    </div>
+
+    <div class="container">
+      <textarea id="textInput" placeholder="Enter your text here..."></textarea>
+      
+      <div class="controls-header">Select a System Voice</div>
+      <select id="voiceSelect"></select>
+
+      <div class="button-group">
+          <button id="btn-system-voice" onclick="playWithSystemVoice()">Play Selected Voice</button>
+          <button id="btn-api-voice" onclick="playWithApiVoice()">Play API Voice</button>
+          <button id="btn-download" onclick="downloadApiVoice()" disabled>Download Voice</button>
+      </div>
+
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <footer class="footer">
+      Developed by AHMAD RAZA
+    </footer>
+  </div>
+
+  <script>
+    const textInput = document.getElementById('textInput');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    const downloadBtn = document.getElementById('btn-download');
+    const synth = window.speechSynthesis;
+
+    let voices = [];
+
+    function populateVoiceList() {
+      voices = synth.getVoices().sort((a, b) => a.lang.localeCompare(b.lang));
+      const selectedIndex = voiceSelect.selectedIndex < 0 ? 0 : voiceSelect.selectedIndex;
+      voiceSelect.innerHTML = '';
+      voices.forEach(voice => {
+        const option = document.createElement('option');
+        option.textContent = `${voice.name} (${voice.lang})`;
+        if (voice.default) { option.textContent += ' — DEFAULT'; }
+        option.setAttribute('data-lang', voice.lang);
+        option.setAttribute('data-name', voice.name);
+        voiceSelect.appendChild(option);
+      });
+      voiceSelect.selectedIndex = selectedIndex;
+    }
+
+    populateVoiceList();
+    if (synth.onvoiceschanged !== undefined) {
+      synth.onvoiceschanged = populateVoiceList;
+    }
+
+    function playWithSystemVoice() {
+      const text = textInput.value.trim();
+      if (!text) { alert("Please enter some text."); return; }
+      if (synth.speaking) { synth.cancel(); }
+      
+      // System voices are streams and not downloadable, so disable the button.
+      downloadBtn.disabled = true;
+
+      const utterThis = new SpeechSynthesisUtterance(text);
+      const selectedVoiceName = voiceSelect.selectedOptions[0].getAttribute('data-name');
+      const selectedVoice = voices.find(voice => voice.name === selectedVoiceName);
+      utterThis.voice = selectedVoice;
+      utterThis.onerror = (event) => {
+        console.error('SpeechSynthesisUtterance.onerror', event);
+        alert('An error occurred during speech synthesis.');
+      };
+      synth.speak(utterThis);
+    }
+    
+    function playWithApiVoice() {
+      const text = textInput.value.trim();
+      if (!text) { alert("Please enter some text."); return; }
+      if (synth.speaking) { synth.cancel(); }
+      
+      downloadBtn.disabled = true; 
+      const apiUrl = `https://text-to-speech.manzoor76b.workers.dev/?text=${encodeURIComponent(text)}`;
+      audioPlayer.src = apiUrl;
+      
+      // When the audio file has loaded, enable the download button.
+      audioPlayer.onloadeddata = () => {
+        downloadBtn.disabled = false; 
+      };
+
+      audioPlayer.onerror = () => {
+        alert('Please Enter only Hinglish text to genrate audio ');
+        downloadBtn.disabled = true;
+      };
+
+      audioPlayer.play().catch(e => {
+          console.error("Audio playback error:", e);
+      });
+    }
+
+    function downloadApiVoice() {
+      const sourceUrl = audioPlayer.src;
+      // Check if the source is a valid URL and not disabled
+      if (!sourceUrl || sourceUrl.startsWith('blob:') || downloadBtn.disabled) {
+          alert("Please generate a voice with the 'Play API Voice' button before downloading.");
+          return;
+      }
+      
+      try {
+          const a = document.createElement('a');
+          a.style.display = 'none';
+          a.href = sourceUrl;
+          
+          const filename = (textInput.value.trim().substring(0, 30).replace(/[^a-z0-9]/gi, '_').replace(/_{2,}/g, '_') || 'audio') + '.mp3';
+          a.setAttribute('download', filename);
+          
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          
+      } catch (err) {
+          console.error("Download initiation error:", err);
+          alert('Could not initiate the download. Your browser might be blocking it.');
+      }
+    }
+
+
+    window.onscroll = function() {
+      if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+        scrollTopBtn.style.display = "block";
+      } else {
+        scrollTopBtn.style.display = "none";
+      }
+    };
+
+    function scrollToTop() {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  </script>
+
+</body>
+</html>
